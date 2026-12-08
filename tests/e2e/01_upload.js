@@ -37,14 +37,14 @@ test('Upload', async t => {
       '../../Dockerfile',
       '../../docs/psitransfer.gif',
     ])
-    .expect(Selector('.upload-files table tr').count).eql(3)
+    .expect(Selector('.upload-files .rows > li').count).eql(3)
     .expect(fileInputFiles()).contains('LICENSE')
     .expect(fileInputFiles()).contains('psitransfer.gif');
 
   // Remove file
   await t
-    .click(Selector('.upload-files table td.btns a').nth(1))
-    .expect(Selector('.upload-files table tr').count).eql(2);
+    .click(Selector('.upload-files .file-remove').nth(1))
+    .expect(Selector('.upload-files .rows > li').count).eql(2);
 
   // Enter comments
   const commentField1 = Selector('.upload-files input[type=text]').nth(0);
@@ -58,7 +58,7 @@ test('Upload', async t => {
   // run upload
   await t
     .click(uploadBtn)
-    .expect(Selector('.well .text-success').innerText).contains('Upload completed')
+    .expect(Selector('.done h2').innerText).contains('Upload completed')
 
   const shareLink = await Selector('.share-link a').innerText;
   await t

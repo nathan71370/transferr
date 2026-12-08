@@ -1,63 +1,64 @@
 <template lang="pug">
-  .download-app
-    a.btn.btn-sm.btn-info.btn-admin-refresh(@click='login()', title='Refresh', v-if="loggedIn")
-      icon(name="sync-alt")
-
-    .alert.alert-danger(v-show="error")
-      strong
-        icon.fa-fw(name="exclamation-triangle")
-        |  {{ error }}
-    form.well(v-if='!loggedIn', @submit.stop.prevent="login")
-      h3 Password
-      .form-group
-        input.form-control(type='password', v-model='password', autofocus="")
-      p.text-danger(v-show='passwordWrong')
+  .download-app.page
+    .note.danger(v-show="error")
+      icon(name="exclamation-triangle")
+      |  {{ error }}
+    form.gate(v-if='!loggedIn', @submit.stop.prevent="login")
+      h2 Password
+      input.field(type='password', v-model='password', autofocus="")
+      p.danger(v-show='passwordWrong')
         strong Access denied!
-      |
-      button.btn.btn-primary(type="submit", :disabled="!password")
-        icon.fa-fw(name="sign-in-alt")
-        |  login
+      button.btn(type="submit", :disabled="!password")
+        icon(name="sign-in-alt")
+        |  Login
 
-    div(v-if="loggedIn")
-      table.table.table-hover
-        thead
-          tr
-            th SID
-            th Created
-            th Downloaded
-            th Expire
-            th Size
-        template(v-for="(bucket, sid) in db")
-          tbody(:class="{expanded: expand===sid}")
-            tr.bucket(@click="expandView(sid)")
-              td
-                | {{ sid }}
-                icon.pull-right(name="key", v-if="sum[sid].password", title="Password protected")
-              td {{ sum[sid].created | date }}
-              td
-                template(v-if="sum[sid].lastDownload") {{ sum[sid].lastDownload | date}}
-                template(v-else="") -
-              td
-                template(v-if="typeof sum[sid].firstExpire === 'number'") {{ sum[sid].firstExpire | date }}
-                template(v-else)  {{ sum[sid].firstExpire }}
-              td.text-right {{ humanFileSize(sum[sid].size) }}
-          tbody.expanded(v-if="expand === sid")
-            template(v-for="file in bucket")
-              tr.file
-                td {{ file.metadata.name }}
-                td {{+file.metadata.createdAt | date}}
+    template(v-if="loggedIn")
+      .top
+        h1 Uploads
+        span.count {{ Object.keys(db).length }} · {{ humanFileSize(sizeSum) }}
+        .top-side
+          button.icon-btn.btn-admin-refresh(type="button", @click='login()', title='Refresh', aria-label='Refresh')
+            icon(name="sync-alt")
+      .table-wrap
+        table.table
+          thead
+            tr
+              th SID
+              th Created
+              th Downloaded
+              th Expire
+              th.num Size
+          template(v-for="(bucket, sid) in db")
+            tbody(:class="{expanded: expand===sid}")
+              tr.bucket(@click="expandView(sid)")
                 td
-                  template(v-if="file.metadata.lastDownload") {{ +file.metadata.lastDownload | date}}
+                  span.sid
+                    | {{ sid }}
+                    icon(name="key", scale="0.8", v-if="sum[sid].password", title="Password protected")
+                td {{ sum[sid].created | date }}
+                td
+                  template(v-if="sum[sid].lastDownload") {{ sum[sid].lastDownload | date}}
                   template(v-else="") -
                 td
-                  template(v-if="typeof file.expireDate === 'number'") {{ file.expireDate | date }}
-                  template(v-else) {{ file.expireDate }}
-                td.text-right {{ humanFileSize(file.size) }}
-        tfoot
-          tr
-            td(colspan="3")
-            td.text-right(colspan="2") Sum: {{ humanFileSize(sizeSum) }}
-
+                  template(v-if="typeof sum[sid].firstExpire === 'number'") {{ sum[sid].firstExpire | date }}
+                  template(v-else)  {{ sum[sid].firstExpire }}
+                td.num {{ humanFileSize(sum[sid].size) }}
+            tbody.expanded(v-if="expand === sid")
+              template(v-for="file in bucket")
+                tr.file
+                  td {{ file.metadata.name }}
+                  td {{+file.metadata.createdAt | date}}
+                  td
+                    template(v-if="file.metadata.lastDownload") {{ +file.metadata.lastDownload | date}}
+                    template(v-else="") -
+                  td
+                    template(v-if="typeof file.expireDate === 'number'") {{ file.expireDate | date }}
+                    template(v-else) {{ file.expireDate }}
+                  td.num {{ humanFileSize(file.size) }}
+          tfoot
+            tr
+              td(colspan="3")
+              td.num(colspan="2") Sum: {{ humanFileSize(sizeSum) }}
 </template>
 
 
@@ -165,18 +166,3 @@
 
   }
 </script>
-
-<style>
-  .bucket {
-    cursor: pointer;
-  }
-  .expanded {
-    background: #fafafa;
-  }
-  .expanded .bucket td {
-    font-weight: bold;
-  }
-  tfoot {
-    font-weight: bold;
-  }
-</style>

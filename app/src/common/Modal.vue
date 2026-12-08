@@ -1,19 +1,19 @@
 <template lang="pug">
-  .modal.fade.in.background-darken(ref='modal', style="display:block", tabindex='-1', role='dialog', @click.self='close()', @keyup.esc='close()', @keyup.left="$emit('prev')", @keyup.right="$emit('next')")
-    .modal-dialog.modal-fluid(role='document')
-      .modal-content
-        .modal-header(v-if='hasHeader')
-          button.close(type='button', data-dismiss='modal', aria-label='Close', @click='close()')
-            span(aria-hidden='true') &times;
-          h4.modal-title
-            slot(name='header')  Modal
-        .modal-body
-          slot(name='body')  Body
-        .modal-footer(v-if='hasFooter')
-          slot(name='footer')
+  .pop-wrap(ref='modal', tabindex='-1', role='dialog', aria-modal='true', @click.self='close()', @keyup.esc='close()', @keyup.left="$emit('prev')", @keyup.right="$emit('next')")
+    .pop
+      .pop-head(v-if='hasHeader')
+        slot(name='header')
+        button.icon-btn(type='button', :aria-label="$root.lang && $root.lang.close || 'Close'", @click='close()')
+          icon(name="times")
+      .pop-body
+        slot(name='body')
+      .pop-head(v-if='hasFooter')
+        slot(name='footer')
 </template>
 
 <script>
+  import 'vue-awesome/icons/times';
+
   export default {
     props: {
       hasHeader: {

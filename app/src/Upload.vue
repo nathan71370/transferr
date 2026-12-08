@@ -1,84 +1,82 @@
 <template lang="pug">
-  .upload-app#uploadApp
-    a.btn.btn-sm.btn-info.btn-new-session(
-      v-if='!showLogin',
-      @click='newSession()',
-      @keydown.enter.prevent='newSession()',
-      @keydown.space.prevent='newSession()',
-      :title='$root.lang.newUpload',
-      tabindex="-1",
-      role="button"
-    )
-      icon.fa-fw(name="cloud-upload-alt")
-      span.hidden-xs  {{ $root.lang.newUpload }}
-    .alert.alert-danger(v-show="error")
-      strong
-        icon.fa-fw(name="exclamation-triangle")
-        |  {{ error }}
-    form.well.upload-uploadPassword(v-if='showLogin', @submit.prevent='setUploadPass()')
-      h3 {{ $root.lang.uploadPassword }}
-      .form-group
-        input.form-control(type='password', v-model='uploadPassword', autofocus)
-      p.text-danger(v-show='uploadPasswordWrong')
+  .upload-app.page#uploadApp
+    .top
+      h1 {{ $root.lang.sendFiles }}
+      .top-side(v-if="!showLogin && (files.length || state !== 'new')")
+        a.pill.btn-new-session(
+          @click='newSession()',
+          @keydown.enter.prevent='newSession()',
+          @keydown.space.prevent='newSession()',
+          :title='$root.lang.newUpload',
+          tabindex="0",
+          role="button"
+        )
+          icon(name="plus", scale="0.8")
+          span {{ $root.lang.newUpload }}
+    .note.danger(v-show="error")
+      icon(name="exclamation-triangle")
+      |  {{ error }}
+    form.gate.upload-uploadPassword(v-if='showLogin', @submit.prevent='setUploadPass()')
+      h2 {{ $root.lang.uploadPassword }}
+      input.field(type='password', v-model='uploadPassword', autofocus)
+      p.danger(v-show='uploadPasswordWrong')
         strong {{ $root.lang.accessDenied }}
-      |
-      button.uploadPass.btn.btn-primary(:disabled='uploadPassword.length<1', type="submit")
-        icon.fa-fw(name="key")
-        |  {{ $root.lang.login }}
-    div(v-else-if="$root.configFetched")
-      .well(v-show="state === 'uploaded'")
-        .pull-right.btn-group.upload-success-btns
-          a.btn.btn-primary(
+      button.uploadPass.btn(:disabled='uploadPassword.length<1', type="submit")
+        icon(name="key")
+        span.btn-label {{ $root.lang.login }}
+    template(v-else-if="$root.configFetched")
+      .done(v-show="state === 'uploaded'")
+        .done-head
+          span.sticker.sticker-xl
+            icon(name="check", scale="1.5")
+          h2 {{ $root.lang.uploadCompleted }}
+        .share-link
+          span {{ $root.lang.downloadLink }}
+          .share-row
+            a.share-url(:href='shareUrl') {{ shareUrl }}
+            clipboard.btn(
+              :value='shareUrl',
+              :title="$root.lang.copyToClipboard",
+              tabindex="0"
+            )
+        .done-actions.upload-success-btns
+          a.btn.btn-quiet(
             v-if="!disableQrCode",
             @click.prevent="showQrCode",
             @keydown.enter.prevent="showQrCode",
             @keydown.space.prevent="showQrCode",
             href="#",
             :title="$root.lang.showQrCode",
+            :aria-expanded="qrSrc ? 'true' : 'false'",
             tabindex="0",
             role="button"
           )
-            icon.fa-fw(name="qrcode")
-            | QR-Code
-          a.btn.btn-primary(
+            icon(name="qrcode")
+            |  QR code
+          a.btn.btn-quiet(
             :href="mailLnk",
             :title="$root.lang.sendViaMail",
             tabindex="0"
           )
-            icon.fa-fw(name="envelope")
+            icon(name="envelope")
             |  {{ $root.lang.email }}
-          clipboard.btn.btn-primary(
-            :value='shareUrl',
-            :title="$root.lang.copyToClipboard",
-            tabindex="0"
-          )
-        h3.text-success
-          icon.fa-fw(name="check")
-          |  {{ $root.lang.uploadCompleted }}
-        div.share-link
-          span.title {{ $root.lang.downloadLink }}:
-          |
-          a(:href='shareUrl') {{ shareUrl }}
-      .row.overall-process(v-show="state === 'uploading'")
-        .col-xs-12
-          icon.pull-left(name="spinner", scale="2", spin="", style="margin-right: 10px")
-          .progress
-            .progress-bar.progress-bar-success.progress-bar-striped.active(:style="{width: percentUploaded+'%'}")
-              span(v-show='percentUploaded>8') {{ percentUploaded }}%
-              span(v-show='percentUploaded>15' style="margin-left: 10px") ({{ humanFileSize(bytesUploaded) }} / {{ humanFileSize(bucketSize) }})
-      .row
-        .col-sm-7
-          files
-        .col-sm-5
+        .qr(v-if="qrSrc")
+          img(:src="qrSrc", alt="QR code")
+      .sending.overall-process(v-show="state === 'uploading'")
+        span.sticker.sticker-xl {{ percentUploaded }}%
+        .sending-text {{ humanFileSize(bytesUploaded) }} / {{ humanFileSize(bucketSize) }}
+        .track
+          i(:style="{width: percentUploaded+'%'}")
+      .split(:class="{'split-solo': state === 'uploaded'}")
+        files
+        .side(v-show="state !== 'uploaded'")
           settings
-          .text-right(v-show='showUploadBtn')
-            button#uploadBtn.btn.btn-lg.btn-success(@click="$store.dispatch('upload/upload')")
-              icon.fa-fw(name="upload")
-              |  {{ $root.lang.upload }}
-          .text-right(v-show="state === 'uploadError'")
-            button#uploadRetryBtn.btn.btn-lg.btn-success(@click="$store.dispatch('upload/upload')")
-              icon.fa-fw(name="upload")
-              |  {{ $root.lang.retry }}
+          button#uploadBtn.btn.btn-lg(v-show='showUploadBtn', @click="$store.dispatch('upload/upload')")
+            icon(name="upload")
+            span.btn-label {{ $root.lang.upload }}
+          button#uploadRetryBtn.btn.btn-lg(v-show="state === 'uploadError'", @click="$store.dispatch('upload/upload')")
+            icon(name="upload")
+            span.btn-label {{ $root.lang.retry }}
 </template>
 
 <script type="text/babel">
@@ -88,7 +86,8 @@
   import Settings from './Upload/Settings.vue';
   import Files from './Upload/Files.vue';
   import Clipboard from './common/Clipboard.vue'
-  import 'vue-awesome/icons/cloud-upload-alt';
+  import 'vue-awesome/icons/plus';
+  import 'vue-awesome/icons/key';
   import 'vue-awesome/icons/upload';
   import 'vue-awesome/icons/check';
   import 'vue-awesome/icons/spinner';
@@ -110,6 +109,7 @@
       return {
         uploadPassword: '',
         uploadPasswordWrong: null,
+        qrSrc: '',
       }
     },
 
@@ -165,37 +165,11 @@
         }
       },
       showQrCode() {
-        const qrcode = new Encoder({level: 'H'}).encode(new Byte(this.shareUrl));
-        const imgSrc = qrcode.toDataURL(7, 10);
-        const data = imgSrc.substr(imgSrc.indexOf(',') + 1);
-        const byteCharacters = atob(data);
-        const byteNumbers = new Array(byteCharacters.length);
-        for (let i = 0; i < byteCharacters.length; i++) {
-          byteNumbers[i] = byteCharacters.charCodeAt(i);
-        }
-        const byteArray = new Uint8Array(byteNumbers);
-        const file = new Blob([byteArray], { type: 'image/gif;base64' });
-        window.open(URL.createObjectURL(file));
+        if (this.qrSrc) return this.qrSrc = '';
+        this.qrSrc = new Encoder({level: 'H'}).encode(new Byte(this.shareUrl)).toDataURL(7, 10);
       },
       humanFileSize
     }
 
   }
 </script>
-
-<style>
-  @media all and (max-width: 500px) {
-    .well {
-      padding: 19px 8px;
-    }
-    .upload-success-btns {
-      width: 100%;
-      margin-bottom: 10px;
-    }
-
-    .upload-success-btns .btn {
-      padding: 7px 5px;
-      font-size: 12px;
-    }
-  }
-</style>

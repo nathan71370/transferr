@@ -1,63 +1,46 @@
 <template lang="pug">
   div.upload-files
-    .panel.panel-default(:class="{'panel-primary': !disabled}")
-      .panel-heading
-        span.pull-right(v-show="bucketSize > 0") {{ humanFileSize(bucketSize) }}
-        strong {{ $root.lang.files }}
-      .panel-body
-        .empty-files-big-plus(
-          :style="{cursor: disabled ? 'default' : 'pointer'}",
-          v-show="files.length === 0",
-          tabindex="0",
-          role="button",
-          @click="triggerFileInput()",
-          @keydown.enter.prevent="triggerFileInput()",
-          @keydown.space.prevent="triggerFileInput()"
-        )
-          a
-            icon(name="plus", scale="4")
-            br
-            |  {{ $root.lang.dropFilesHere }}
-        table.table.table-striped
-          tbody
-            tr(v-for="file in files")
-              td.file-icon
-                file-icon(:file="file._File")
-              td
-                p
-                  strong  {{ file.name }}
-                  small  ({{ file.humanSize }})
-                p
-                  input.form-control.input-sm(type="text", :placeholder="$root.lang.comment", v-model="file.comment", :disabled="disabled")
-                .alert.alert-danger(v-if="file.error")
-                  icon.fa-fw(name="exclamation-triangle")
-                  |  {{ file.error }}
-                .progress(v-show="!file.error && (state === 'uploading' || state === 'uploaded')")
-                  .progress-bar.progress-bar-success.progress-bar-striped(:style="{width: file.progress.percentage+'%'}", :class="{active:!file.uploaded}")
-              td.btns
-                a(
-                  style="cursor:pointer",
-                  @click="$store.dispatch('upload/removeFile', file)",
-                  @keydown.enter.prevent="$store.dispatch('upload/removeFile', file)",
-                  @keydown.space.prevent="$store.dispatch('upload/removeFile', file)",
-                  v-show="!disabled || bucketSizeError",
-                  tabindex="0",
-                  role="button"
-                )
-                  icon(name="times")
-
-        input#fileInput(type="file", @change="$store.dispatch('upload/addFiles', $event.target.files)", multiple="", :disabled="disabled", style="display: none")
-        .text-right
-          a.btn.btn-success.btn-sm(
-            @click="triggerFileInput()",
-            @keydown.enter.prevent="triggerFileInput()",
-            @keydown.space.prevent="triggerFileInput()",
-            :disabled="disabled",
-            v-show="files.length>0",
-            tabindex="0",
-            role="button"
+    .drop(
+      :aria-disabled="disabled ? 'true' : 'false'",
+      v-show="files.length === 0",
+      tabindex="0",
+      role="button",
+      @click="triggerFileInput()",
+      @keydown.enter.prevent="triggerFileInput()",
+      @keydown.space.prevent="triggerFileInput()"
+    )
+      span.drop-plus
+        icon(name="plus", scale="1.5")
+      h2 {{ $root.lang.dropFilesHere }}
+      p.muted {{ $root.lang.chooseFiles }}
+    ul.rows(v-show="files.length > 0")
+      li(v-for="file in files")
+        file-icon(:file="file._File")
+        .row-text
+          .row-name
+            b {{ file.name }}
+            small {{ file.humanSize }}
+          input.row-input(type="text", :placeholder="$root.lang.comment", v-model="file.comment", :disabled="disabled", v-show="!disabled || file.comment")
+          .row-error(v-if="file.error")
+            icon(name="exclamation-triangle", scale="0.8")
+            |  {{ file.error }}
+        .row-actions
+          button.icon-btn.file-remove(
+            type="button",
+            @click="$store.dispatch('upload/removeFile', file)",
+            v-show="!disabled || bucketSizeError",
+            :title="$root.lang.remove",
+            :aria-label="$root.lang.remove"
           )
-            icon(name="plus-circle")
+            icon(name="times")
+        .row-bar(v-show="!file.error && state === 'uploading'")
+          i(:style="{width: file.progress.percentage+'%'}")
+    input#fileInput(type="file", @change="$store.dispatch('upload/addFiles', $event.target.files)", multiple="", :disabled="disabled", style="display: none")
+    .rows-foot(v-show="files.length > 0")
+      button.btn.btn-quiet.btn-sm(type="button", @click="triggerFileInput()", :disabled="disabled")
+        icon(name="plus", scale="0.8")
+        |  {{ $root.lang.addFiles }}
+      span.count {{ files.length }} · {{ humanFileSize(bucketSize) }}
 </template>
 
 
@@ -65,7 +48,6 @@
   import dragDrop from 'drag-drop';
   import 'vue-awesome/icons/exclamation-triangle'
   import 'vue-awesome/icons/plus'
-  import 'vue-awesome/icons/plus-circle'
   import 'vue-awesome/icons/times'
   import { mapGetters, mapState } from 'vuex';
   import FileIcon from '../common/FileIcon.vue';

@@ -1,40 +1,38 @@
 <template lang="pug">
-  div(v-if="config && config.retentions")
-    .panel.panel-default(:class="{'panel-info': !disabled}")
-      .panel-heading
-        strong {{ $root.lang.settings }}
-      .panel-body
-        .form-group
-          label(for='retention') {{ $root.lang.retention }}
-          |
-          select#retention.form-control(:value='retention', :disabled='disabled',
+  .block(v-if="config && config.retentions")
+    h2 {{ $root.lang.settings }}
+    .form
+      .form-item
+        label(for='retention') {{ $root.lang.retention }}
+        span.select
+          select#retention(:value='retention', :disabled='disabled',
           @change="$store.commit('upload/RETENTION', $event.target.value)")
             option(
               v-for='(label, seconds) in config.retentions'
               :value="seconds"
               :selected="seconds === retention"
             ) {{ $root.lang.retentions[seconds] || label }}
-        div
-          label(for='password') {{ $root.lang.password }}
-          .input-group(:class="{'has-error': config.requireBucketPassword && !password}")
-            input#password.form-control(
-              type='text'
-              :value='password'
-              @input="$store.commit('upload/PASSWORD', $event.target.value)"
-              :disabled='disabled'
-              :placeholder="config.requireBucketPassword ? $root.lang.required : $root.lang.optional"
-              required="config.requireBucketPassword"
-            )
-            span.input-group-addon(
-              style='cursor: pointer'
-              :title='$root.lang.generateRandomPassword'
-              @click='generatePassword()'
-              tabindex="0"
-              role="button"
-              @keydown.enter.prevent='generatePassword()'
-              @keydown.space.prevent='generatePassword()'
-            )
-              icon(name="key")
+      .form-item
+        label(for='password') {{ $root.lang.password }}
+        .with-btn
+          input#password.field(
+            type='text'
+            :value='password'
+            @input="$store.commit('upload/PASSWORD', $event.target.value)"
+            :disabled='disabled'
+            :placeholder="config.requireBucketPassword ? $root.lang.required : $root.lang.optional"
+            :required="config.requireBucketPassword"
+            :aria-invalid="config.requireBucketPassword && !password ? 'true' : 'false'"
+            autocomplete="off"
+          )
+          button.icon-btn(
+            type='button'
+            :title='$root.lang.generateRandomPassword'
+            :aria-label='$root.lang.generateRandomPassword'
+            :disabled='disabled'
+            @click='generatePassword()'
+          )
+            icon(name="key")
 </template>
 
 <script type="text/babel">

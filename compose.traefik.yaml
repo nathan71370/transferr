@@ -1,0 +1,47 @@
+# PsiTransfer behind Traefik, built from this repository: no published port,
+# Traefik routes the hostname to the container.
+#
+#   PSITRANSFER_HOST=transfer.example.com docker compose -f compose.traefik.yaml up -d --build
+#
+# Settings (in a .env file next to this one, or in the environment):
+#   PSITRANSFER_HOST     required, the hostname to serve
+#   TRAEFIK_NETWORK      Traefik's external Docker network (default: traefik)
+#   TRAEFIK_ENTRYPOINT   HTTPS entrypoint (default: websecure)
+# Every PSITRANSFER_* option of docs/configuration.md can be added below.
+#
+# Without PSITRANSFER_UPLOAD_PASS anyone who reaches the page can upload:
+# set it, or protect the upload page with an authentication middleware.
+services:
+  psitransfer:
+    build: .
+    image: psitransfer:local
+    container_name: psitransfer
+    restart: unless-stopped
+    environment:
+      PSITRANSFER_UPLOAD_PASS: "${PSITRANSFER_UPLOAD_PASS:-}"
+      PSITRANSFER_ADMIN_PASS: "${PSITRANSFER_ADMIN_PASS:-}"
+      PSITRANSFER_DEFAULT_RETENTION: "${PSITRANSFER_DEFAULT_RETENTION:-604800}"
+      # Size limits in bytes, empty for none.
+      PSITRANSFER_MAX_FILE_SIZE: "${PSITRANSFER_MAX_FILE_SIZE:-}"
+      PSITRANSFER_MAX_BUCKET_SIZE: "${PSITRANSFER_MAX_BUCKET_SIZE:-}"
+    volumes:
+      - psitransfer-data:/data
+    networks:
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${TRAEFIK_NETWORK:-traefik}"
+      - "traefik.http.routers.psitransfer.rule=Host(`${PSITRANSFER_HOST:?Set PSITRANSFER_HOST, the hostname for PsiTransfer}`)"
+      - "traefik.http.routers.psitransfer.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}"
+      - "traefik.http.routers.psitransfer.tls=true"
+      # If your Traefik gets its certificates from a resolver (Let's Encrypt…), uncomment and name it:
+      # - "traefik.http.routers.psitransfer.tls.certresolver=letsencrypt"
+      - "traefik.http.services.psitransfer.loadbalancer.server.port=3000"
+
+volumes:
+  psitransfer-data:
+
+networks:
+  traefik:
+    external: true
+    name: "${TRAEFIK_NETWORK:-traefik}"

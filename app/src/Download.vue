@@ -1,27 +1,23 @@
 <template lang="pug">
-  .download-app
-    a.btn.btn-sm.btn-info.btn-new-session(@click='newSession()', :title='$root.lang.newUpload')
-      icon.fa-fw(name="cloud-upload-alt")
-      span.hidden-xs  {{ $root.lang.newUpload }}
-    .alert.alert-danger(v-show="error")
-      strong
-        icon.fa-fw(name="exclamation-triangle")
-        |  {{ error }}
-    .well(v-if='needsPassword')
-      h3 {{ $root.lang.password }}
-      .form-group
-        input.form-control(type='password', v-model='password', @keyup.enter='password.length && fetchBucket()' autofocus)
-      p.text-danger(v-show='passwordWrong')
+  .download-app.page
+    .note.danger(v-show="error")
+      icon(name="exclamation-triangle")
+      |  {{ error }}
+    .gate(v-if='needsPassword')
+      h2 {{ $root.lang.password }}
+      input.field(type='password', v-model='password', @keyup.enter='password.length && fetchBucket()' autofocus)
+      p.danger(v-show='passwordWrong')
         strong {{ $root.lang.accessDenied }}
-      |
-      button.decrypt.btn.btn-primary(:disabled='password.length<1', @click='fetchBucket()')
-        icon.fa-fw(name="key")
-        |  {{ $root.lang.decrypt }}
-    .panel.panel-primary(v-if='!needsPassword && !loading')
-      .panel-heading
-        strong {{ $root.lang.files }}
-        div.pull-right.btn-group.btn-download-archive(v-if="downloadsAvailable")
-          a.btn.btn-sm.btn-default(
+      button.decrypt.btn(:disabled='password.length<1', @click='fetchBucket()')
+        icon(name="key")
+        span.btn-label {{ $root.lang.decrypt }}
+    template(v-if='!needsPassword && !loading')
+      .top
+        h1 {{ $root.lang.files }}
+        span.count {{ files.length }}
+          template(v-if="totalSize > 0")  · {{ humanFileSize(totalSize) }}
+        .top-side.btn-download-archive(v-if="downloadsAvailable")
+          a.btn.btn-sm(
             @click="downloadAll('zip')"
             @keydown.enter.prevent="downloadAll('zip')"
             @keydown.space.prevent="downloadAll('zip')"
@@ -29,9 +25,9 @@
             tabindex="0"
             role="button"
           )
-            icon.fa-fw(name="download")
+            icon(name="download", scale="0.9")
             |  zip
-          a.btn.btn-sm.btn-default(
+          a.btn.btn-quiet.btn-sm(
             @click="downloadAll('tar.gz')"
             @keydown.enter.prevent="downloadAll('tar.gz')"
             @keydown.space.prevent="downloadAll('tar.gz')"
@@ -39,37 +35,36 @@
             tabindex="0"
             role="button"
           )
-            icon.fa-fw(name="download")
+            icon(name="download", scale="0.9")
             |  tar.gz
-      .panel-body
-        table.table.table-hover.table-striped.files
-          tbody
-            tr(
-              v-for='file in files',
-              style='cursor: pointer',
-              @click='download(file)',
-              @keydown.enter.prevent='download(file)',
-              @keydown.space.prevent='download(file)',
-              tabindex="0",
-              role="button"
-            )
-              td.file-icon
-                file-icon(:file='file')
-              td
-                div.pull-right.btn-group
-                  clipboard.btn.btn-sm.btn-default(:value='baseURI + file.url', @change='copied(file, $event)', :title='$root.lang.copyToClipboard')
-                    a
-                      icon(name="copy")
-                  a.btn.btn-sm.btn-default(:title="$root.lang.preview", @click.prevent.stop="preview=file", v-if="file.previewType")
-                    icon(name="eye")
-                i.pull-right.fa.fa-check.text-success.downloaded(v-show='file.downloaded')
-                p
-                  strong {{ file.metadata.name }}
-                  small.file-size(v-if="isFinite(file.size)") ({{ humanFileSize(file.size) }})
-                p {{ file.metadata.comment }}
+      ul.rows.rows-link.files
+        li(
+          v-for='file in files',
+          @click='download(file)',
+          @keydown.enter.self.prevent='download(file)',
+          @keydown.space.self.prevent='download(file)',
+          :title="$root.lang.download",
+          tabindex="0",
+          role="button"
+        )
+          file-icon(:file='file')
+          .row-text
+            .row-name
+              b {{ file.metadata.name }}
+              small.file-size(v-if="isFinite(file.size)") {{ humanFileSize(file.size) }}
+            p.row-comment(v-if="file.metadata.comment") {{ file.metadata.comment }}
+          .row-actions
+            span.got.downloaded(v-show='file.downloaded')
+              icon(name="check", scale="0.7")
+            clipboard.icon-btn(:value='baseURI + file.url', @change='copied(file, $event)', :title='$root.lang.copyToClipboard')
+              template(v-slot:default="{ state }")
+                icon(:name="state === 'copied' ? 'check' : 'copy'")
+            a.icon-btn(:title="$root.lang.preview", @click.prevent.stop="preview=file", v-if="file.previewType", tabindex="0", role="button", @keydown.enter.prevent.stop="preview=file")
+              icon(name="eye")
+            span.icon-btn(data-on, aria-hidden="true")
+              icon(name="download")
 
     preview-modal(:preview="preview", :files="previewFiles", :max-size="config.maxPreviewSize", @close="preview=false")
-
 </template>
 
 
@@ -80,7 +75,6 @@
   import Clipboard from './common/Clipboard.vue';
   import PreviewModal from './Download/PreviewModal.vue';
 
-  import 'vue-awesome/icons/cloud-upload-alt';
   import 'vue-awesome/icons/exclamation-triangle';
   import 'vue-awesome/icons/copy';
   import 'vue-awesome/icons/check';
@@ -126,6 +120,9 @@
       downloadsAvailable: function() {
         if (!this.archiveToken) return false;
         return this.files.filter(f => !f.downloaded || f.metadata.retention !== 'one-time').length > 0
+      },
+      totalSize: function() {
+        return this.files.reduce((sum, f) => sum + (this.isFinite(f.size) ? f.size : 0), 0);
       },
       previewFiles: function() {
         return this.files.filter(f => !!f.previewType);

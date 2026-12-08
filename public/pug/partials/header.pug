@@ -1,0 +1,12 @@
+header.bar
+  a.wordmark(href=uploadAppPath || baseUrl)= title || 'PsiTransfer'
+  .bar-tools
+    button.theme-toggle#themeToggle(type='button' aria-label=lang.switchTheme title=lang.switchTheme)
+      svg(viewBox='0 0 24 24' width='20' height='20' aria-hidden='true')
+        mask#theme-bite
+          rect(width='24' height='24' fill='#fff')
+          circle.theme-bite(cx='24' cy='4' r='7' fill='#000')
+        circle.theme-disc(cx='12' cy='12' r='5' fill='currentColor' mask='url(#theme-bite)')
+        g.theme-rays(stroke='currentColor' stroke-width='2' stroke-linecap='round')
+          path(d='M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4')
+script(src='assets/theme.js')
