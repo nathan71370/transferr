@@ -37,9 +37,10 @@
           i(:style="{width: file.progress.percentage+'%'}")
     input#fileInput(type="file", @change="$store.dispatch('upload/addFiles', $event.target.files)", multiple="", :disabled="disabled", style="display: none")
     .rows-foot(v-show="files.length > 0")
-      button.btn.btn-quiet.btn-sm(type="button", @click="triggerFileInput()", :disabled="disabled")
+      button.btn.btn-quiet.btn-sm(type="button", @click="triggerFileInput()", :disabled="disabled", v-show="state === 'new'")
         icon(name="plus", scale="0.8")
         |  {{ $root.lang.addFiles }}
+      span
       span.count {{ files.length }} · {{ humanFileSize(bucketSize) }}
 </template>
 
