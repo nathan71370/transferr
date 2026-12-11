@@ -13,7 +13,7 @@
   "bugs": "https://github.com/psi-4ward/psitransfer/issues",
   "main": "app.js",
   "dependencies": {
-    "inkrr": "npm:@azrodorza/inkrr@^0.4.2",
+    "@azrodorza/inkrr": "^0.4.2",
     "archiver": "^8.0.0",
     "axios": "^1.16.1",
     "common-streams": "^1.4.0",
