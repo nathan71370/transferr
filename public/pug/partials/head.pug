@@ -5,13 +5,7 @@ link(href='assets/favicon.ico' rel='icon' type='image/x-icon')
 meta(name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover')
 meta(name='robots' content='noindex,nofollow')
 meta(name='theme-color' content='#ffffff')
-//- Theme set before first paint (same rule as assets/theme.js): no flash of the wrong colour.
-script.
-  (function () {
-    var t = null;
-    try { t = localStorage.getItem('psitransfer-theme'); } catch (e) {}
-    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    document.documentElement.dataset.theme = t;
-    document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#000000' : '#ffffff');
-  })();
+//- Theme set before first paint: no flash of the wrong colour.
+script!= themeBoot
+link(href='assets/inkrr/inkrr.css' rel='stylesheet')
 link(href='assets/styles.css' rel='stylesheet')

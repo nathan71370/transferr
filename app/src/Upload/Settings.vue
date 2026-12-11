@@ -1,5 +1,5 @@
 <template lang="pug">
-  .block(v-if="config && config.retentions")
+  .surface-block(v-if="config && config.retentions")
     h2 {{ $root.lang.settings }}
     .form
       .form-item
