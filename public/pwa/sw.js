@@ -1,8 +1,8 @@
-// PsiTransfer service worker.
+// Transferr service worker.
 // Careful by design: only the icons and the offline page are cached. Pages,
 // uploads and downloads always go to the network; the offline page is shown
 // when a navigation fails.
-const CACHE = 'psitransfer-v1';
+const CACHE = 'transferr-v1';
 const BASE = new URL('./', self.location.href);
 const OFFLINE_URL = new URL('offline.html', BASE).href;
 const ICONS = new URL('assets/icons/', BASE).pathname;

@@ -1,6 +1,6 @@
 {
-  "name": "PsiTransfer",
-  "short_name": "PsiTransfer",
+  "name": "Transferr",
+  "short_name": "Transferr",
   "description": "Send files with a link.",
   "start_url": ".",
   "scope": ".",

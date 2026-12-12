@@ -1,4 +1,8 @@
-# PsiTransfer
+# Transferr
+
+**Transferr is a fork of [PsiTransfer](https://github.com/psi-4ward/psitransfer)** with a new black-and-white interface (light and dark themes), an installable app and a Traefik compose file (`compose.traefik.yaml`). The upload engine, the configuration (`PSITRANSFER_*` options) and everything below come from PsiTransfer and work the same.
+
+---
 
 [![Current Release](https://img.shields.io/github/release/psi-4ward/psitransfer.svg)](https://github.com/psi-4ward/psitransfer/releases)
 [![Dependencies](https://david-dm.org/psi-4ward/psitransfer.svg)](https://david-dm.org/psi-4ward/psitransfer)
