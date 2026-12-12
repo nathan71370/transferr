@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#000"/>
+  <g transform="translate(256 256) scale(1) translate(-256 -256)">
+    <!-- arrow leaving the tray: a file on its way -->
+    <path d="M256 84l112 120h-74v118h-76V204h-74z" fill="#fff"/>
+    <path d="M110 318h52v58h188v-58h52v78a32 32 0 0 1-32 32H142a32 32 0 0 1-32-32z" fill="#fff"/>
+    <!-- the sticker -->
+    <g transform="translate(372 322) rotate(-7)"><rect x="-46" y="-46" width="92" height="92" rx="23" fill="#f5b921"/></g>
+  </g>
+</svg>

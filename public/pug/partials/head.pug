@@ -1,7 +1,10 @@
 base(href=baseUrl)
 meta(charset='utf-8')
 title PsiTransfer
-link(href='assets/favicon.ico' rel='icon' type='image/x-icon')
+link(href='assets/favicon.ico' rel='icon' sizes='48x48')
+link(href='assets/icons/icon.svg' rel='icon' type='image/svg+xml')
+link(href='assets/icons/apple-touch-icon.png' rel='apple-touch-icon')
+link(href='manifest.webmanifest' rel='manifest')
 meta(name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover')
 meta(name='robots' content='noindex,nofollow')
 meta(name='theme-color' content='#ffffff')
@@ -9,3 +12,4 @@ meta(name='theme-color' content='#ffffff')
 script!= themeBoot
 link(href='assets/inkrr/inkrr.css' rel='stylesheet')
 link(href='assets/styles.css' rel='stylesheet')
+script(src='assets/pwa.js' defer)
