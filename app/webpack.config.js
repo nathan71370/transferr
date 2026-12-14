@@ -43,14 +43,14 @@ module.exports = {
       },
       {
         test: /\.js$/,
-        exclude: /node_modules\/(?!(vue-awesome|drag-drop)\/).*/,
+        exclude: /node_modules\/(?!(drag-drop)\/).*/,
         use: {
           loader: 'babel-loader',
           options: {
             presets: [['@babel/preset-env', {
               modules: false,
               useBuiltIns: false,
-              targets: "last 2 versions, ie 11, not dead",
+              targets: "defaults",
             }]],
           }
         }
@@ -69,31 +69,15 @@ module.exports = {
           }
         ]
       },
-      {
-        test: /\.css$/,
-        use: [
-          'vue-style-loader',
-          'css-loader',
-        ]
-      },
-      {
-        test: /\.(png|jpg|gif|svg)$/,
-        loader: 'file-loader',
-        options: {
-          name: '[name].[ext]?[hash]'
-        }
-      }
     ]
-  },
-  resolve: {
-    alias: {
-      'vue$': mode !== 'development' ? 'vue/dist/vue.runtime.min.js' : 'vue/dist/vue.runtime.js'
-    }
   },
   plugins: [
     new VueLoaderPlugin(),
     new webpack.DefinePlugin({
       'process.env.NODE_ENV': JSON.stringify(mode),
+      __VUE_OPTIONS_API__: true,
+      __VUE_PROD_DEVTOOLS__: false,
+      __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
       PSITRANSFER_VERSION: JSON.stringify(process.env.PSITRANSFER_VERSION || commitShaId || 'dev')
     }),
   ],

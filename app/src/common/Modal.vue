@@ -12,9 +12,9 @@
 </template>
 
 <script>
-  import 'vue-awesome/icons/times';
 
   export default {
+    emits: ['close', 'prev', 'next'],
     props: {
       hasHeader: {
         type: Boolean,

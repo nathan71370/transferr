@@ -1,4 +1,3 @@
-import "regenerator-runtime/runtime.js";
 
 if(!String.prototype.startsWith) {
   String.prototype.startsWith = function(searchString, position) {
@@ -7,18 +6,17 @@ if(!String.prototype.startsWith) {
   };
 }
 
-import Vue from 'vue';
+import { createApp, h } from 'vue';
 import { httpGet } from "./common/util";
 import Download from './Download.vue';
-import Icon from 'vue-awesome/components/Icon'
+import Icon from './common/Icon.vue';
 
-Vue.component('icon', Icon);
-
-new Vue({
-  el: '#download',
-  data: {
-    baseURI: document.head.getElementsByTagName('base')[0].href.replace(/\/$/,''),
-    lang: {},
+createApp({
+  data() {
+    return {
+      baseURI: document.head.getElementsByTagName('base')[0].href.replace(/\/$/,''),
+      lang: {},
+    };
   },
   async beforeCreate() {
     // Fetch translations
@@ -29,7 +27,7 @@ new Vue({
       alert(e);
     }
   },
-  render: h => h(Download)
-});
+  render: () => h(Download)
+}).component('icon', Icon).mount('#download');
 
 window.PSITRANSFER_VERSION = PSITRANSFER_VERSION;

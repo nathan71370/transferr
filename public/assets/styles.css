@@ -5,7 +5,8 @@ html { min-height: 100%; }
 body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); font: 400 15px/1.45 var(--body); -webkit-font-smoothing: antialiased; }
 button, [role='button'] { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
-.fa-icon { fill: currentColor; flex: none; }
+.fa-icon { display: inline-block; fill: currentColor; flex: none; overflow: visible; vertical-align: -.125em; }
+.fa-flip-vertical { transform: scale(1, -1); }
 
 /* ---- frame ---- */
 .bar { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 908px; margin: 0 auto; padding: 22px 24px 0; }
